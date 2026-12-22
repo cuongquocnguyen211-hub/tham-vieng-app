@@ -311,7 +311,6 @@
     const notes = [];
     if (!s.visitor) notes.push(['user', `Nhập tên người thăm viếng trong <a href="#/cai-dat">Cài đặt</a> để ghi nhận ai đã thăm khi Ban Thăm Viếng dùng chung dữ liệu.`]);
     if (ppl.length && (!s.lastBackup || s.lastBackup < addDays(t, -30))) notes.push(['download', `${s.lastBackup ? 'Lần sao lưu gần nhất: ' + fmtDate(s.lastBackup) + '.' : 'Chưa sao lưu dữ liệu.'} Nên <a href="#/cai-dat">tạo tệp sao lưu có mật khẩu</a>.`]);
-    if (approved < total) notes.push(['shield', `${total - approved} hoàn cảnh chưa được Mục sư phê duyệt. <a href="#/quan-tri?f=cho-duyet">Xem danh sách</a>.`]);
     // Ban Thăm Viếng: người thăm viếng ghi trong các lần thăm (dữ liệu thật)
     const team = {}; visits.forEach(v => { const n = (v.by || '').trim(); if (n) team[n] = (team[n] || 0) + 1; });
     if (s.visitor && !team[s.visitor]) team[s.visitor] = 0;
@@ -339,7 +338,7 @@
           </div>
           <div class="stat2">
             <a class="half" href="#/nhac-lich"><div class="lbl">Lịch hẹn 7 ngày tới</div><div class="big">${week}</div><div class="sub">${late ? `<span class="late">${late} lịch quá hạn</span>` : 'Không có lịch quá hạn'}</div><span class="illus">${ic('calendar')}</span></a>
-            <a class="half" href="#/quan-tri"><div class="lbl">Nội dung đã duyệt</div><div class="big">${approved}<small> / ${total}</small></div><div class="slider" role="img" aria-label="${pct}% hoàn cảnh đã duyệt"><span style="left:${Math.max(2, pct)}%"></span></div><div class="sub">${cnt('cho-duyet')} chờ duyệt · ${cnt('can-sua')} cần sửa</div><span class="illus">${ic('shield')}</span></a>
+            <a class="half" href="#/hc"><div class="lbl">Hướng dẫn thăm viếng</div><div class="big">${total}<small> hoàn cảnh</small></div><div class="sub">${Object.keys(C.passages).length} phân đoạn Kinh Thánh</div><span class="illus">${ic('bibleOpen')}</span></a>
           </div>
           <div class="qtiles">${tiles.map(([c, href, icon, b, pill]) => `<a class="qtile ${c}" href="${href}"><span class="qi">${ic(icon)}</span><b>${b}</b><span class="pill">${pill}</span></a>`).join('')}</div>
           <div class="dcard"><h3>Hoạt động thăm viếng 6 tháng gần nhất <a href="#/lich-su">Xem lịch sử</a></h3>
@@ -365,8 +364,7 @@
               : `<p class="mini-empty">Chưa có dữ liệu. <a href="#/nguoi/moi">Thêm người được thăm</a>.</p>`}</div>
           ${notes.length ? `<div class="dcard"><h3>Cần lưu ý</h3>${notes.map(([i, h]) => `<div class="notice" style="margin:8px 0">${ic(i)}<span>${h}</span></div>`).join('')}</div>` : ''}
         </div>
-      </div>
-      <p class="small" style="margin-top:24px">${esc(C.meta.reviewNote)}</p>`;
+      </div>`;
   });
 
   // ---------- Situation search ----------
@@ -442,9 +440,9 @@
     const fav = Store.isFav('s:' + s.id);
     const secs = [['hc', 'Hoàn cảnh'], ['kt', 'Kinh Thánh'], ['yn', 'Ý nghĩa bản văn'], ['kl', 'Lời khích lệ'], ['hd', 'Hướng dẫn cầu nguyện'], ['cn', 'Mẫu cầu nguyện'], ['kt2', 'Kết thúc thăm viếng']];
     view.innerHTML = `
-      ${I18N.lang === 'en' ? `<div class="notice">${ic('info')}<span>Nội dung tiếng Anh do AI dịch từ bản tiếng Việt, đang chờ Mục sư duyệt. Kinh Thánh: bản King James (KJV).</span></div>` : ''}
+      ${I18N.lang === 'en' ? `<div class="notice">${ic('info')}<span>Nội dung tiếng Anh được dịch từ bản tiếng Việt. Kinh Thánh: bản King James (KJV).</span></div>` : ''}
       <div class="guide-head">
-        <div class="meta"><span class="grp">${s.group}. ${esc(groupName(s.group))} · Hoàn cảnh ${esc(s.id)}</span>${badge(s.status)}</div>
+        <div class="meta"><span class="grp">${s.group}. ${esc(groupName(s.group))} · Hoàn cảnh ${esc(s.id)}</span></div>
         <div class="gh-row"><div><h2>${esc(s.title)}</h2>
         <p>${esc(s.desc)}</p></div>
         <a class="btn ok noprint" href="#/tham/moi?hc=${s.id}">${ic('check')}Đánh dấu đã thăm</a></div>
@@ -505,8 +503,7 @@
       </section>
 
       <section class="sec" id="sec-src"><h2>Nguồn tham khảo để kiểm tra</h2>
-        <div class="card"><ul class="srcs">${(s.sources || []).map(x => { const src = C.sources[x.src] || {}; return `<li><b>${esc(src.short || x.src)}</b>${x.loc ? ' – ' + esc(x.loc) : ''}${src.inProject === false ? ' <span class="badge pending">ngoài Project</span>' : ''}</li>`; }).join('')}</ul>
-        <p class="small">Trạng thái: ${badge(s.status)} ${s.review ? '· ' + esc(s.review.reviewer || '') + ' ' + fmtDate(s.review.date) + (s.review.note ? ' – ' + esc(s.review.note) : '') : ''}</p></div>
+        <div class="card"><ul class="srcs">${(s.sources || []).map(x => { const src = C.sources[x.src] || {}; return `<li><b>${esc(src.short || x.src)}</b>${x.loc ? ' – ' + esc(x.loc) : ''}</li>`; }).join('')}</ul></div>
       </section>`;
 
     $('#pn').oninput = e => { personName = e.target.value.trim(); $('#encText').textContent = fill(s.encouragement); $('#prayerText').textContent = fill(s.prayer); };
@@ -575,7 +572,7 @@
       const t = fold($('#q').value); 
       const list = ids.map(id => C.passages[id]).filter(p => !t || fold(p.ref + ' ' + p.genre + ' ' + p.meaning + ' ' + passageText(p)).includes(t));
       $('#info').textContent = list.length + ' phân đoạn';
-      $('#res').innerHTML = list.map(p => `<li><a href="#/kt/${p.id}"><span class="num">${ic('book')}</span><span class="body"><strong>${esc(p.ref)}</strong> ${p.status ? badge(p.status) : ''}<span class="small">${esc(p.meaning)}</span></span></a></li>`).join('')
+      $('#res').innerHTML = list.map(p => `<li><a href="#/kt/${p.id}"><span class="num">${ic('book')}</span><span class="body"><strong>${esc(p.ref)}</strong><span class="small">${esc(p.meaning)}</span></span></a></li>`).join('')
         || `<li class="empty"><b>Không tìm thấy phân đoạn phù hợp</b><span>Thử tên sách, ví dụ: Thi-thiên, Gia-cơ.</span></li>`;
     };
     $('#q').oninput = draw; draw();
@@ -586,7 +583,7 @@
     const used = C.situations.filter(s => s.passages.some(x => x.pid === p.id));
     const fav = Store.isFav('p:' + p.id);
     view.innerHTML = `<div class="toolbar noprint" role="toolbar" aria-label="Công cụ"><button class="btn" id="fsDown" aria-label="Giảm cỡ chữ" title="Giảm cỡ chữ">${ic('textDown')}</button><button class="btn" id="fsUp" aria-label="Tăng cỡ chữ" title="Tăng cỡ chữ">${ic('textUp')}</button><span class="sep"></span><button class="btn" id="speakBtn">${ic('volume')}<span>Đọc</span></button><button class="btn ${fav ? 'on' : ''}" id="favBtn" aria-pressed="${fav}">${ic(fav ? 'starFill' : 'star')}<span>${fav ? 'Đã lưu' : 'Yêu thích'}</span></button><button class="btn" id="printBtn">${ic('printer')}In / PDF</button></div>
-      <div class="card"><div class="ref" style="margin-bottom:2px">${esc(p.ref)} ${p.status ? badge(p.status) : ''}</div><div class="small" style="margin-bottom:12px">${esc(p.genre)}</div>
+      <div class="card"><div class="ref" style="margin-bottom:2px">${esc(p.ref)}</div><div class="small" style="margin-bottom:12px">${esc(p.genre)}</div>
       <div class="scripture" data-speak>${(p.segs || []).map(sg => `<p>${sg.verses.map(v => `<sup>${sg.ch}:${v.v}</sup>${esc(v.t)}`).join(' ')}</p>`).join('') || esc(p.text || '')}</div></div>
       ${meaningBlock(p.id).replace('<details>', '<details open>')}
       <div class="section-title"><h3>Dùng trong các hoàn cảnh</h3><span class="small">${used.length} hoàn cảnh</span></div><ul class="list">${used.map(s => `<li><a href="#/hc/${s.id}"><span class="num">${s.id}</span><span class="body"><strong>${esc(s.title)}</strong><span class="small">${esc(groupName(s.group))}</span></span></a></li>`).join('') || '<li class="empty">Chưa gắn với hoàn cảnh nào.</li>'}</ul>`;
@@ -919,9 +916,8 @@
       <li>Phân biệt rõ: bản văn Kinh Thánh · giải thích của tài liệu nền · giáo lý chính thức C&amp;MA · đề nghị thực hành.</li>
       <li>Theo Tuyên tín C&amp;MA (điều 1.8), sự cứu chuộc của Chúa Giê-xu Christ có sự cung ứng cho sự chữa lành toàn diện; Hội Thánh cầu nguyện và xức dầu cho người bệnh (Gia-cơ 5:13-16).</li>
       <li>Không bao giờ hứa chắc chắn sự chữa lành thể xác; không quy lỗi bệnh tật cho người bệnh là thiếu đức tin hoặc do tội riêng; không khuyên bỏ điều trị y khoa; không dùng Kinh Thánh để gây áp lực.</li>
-      <li>Nơi tài liệu nền không đủ căn cứ, ứng dụng ghi: “${NO_BASIS}”</li>
-      <li>Toàn bộ nội dung ban đầu do AI soạn từ tài liệu nền và ở trạng thái <b>Chờ duyệt</b> cho đến khi Mục sư quản trị phê duyệt.</li></ol></div>
-      <div class="card"><div class="card-h"><h3>Nguồn tham khảo</h3></div><ul class="srcs">${Object.entries(C.sources).map(([k, s]) => `<li><b>${esc(s.short)}</b> <span class="small">[${esc(k)}]</span>${s.inProject === false ? ' <span class="badge pending">ngoài Project</span>' : ''}<br><span class="small">${esc(s.full)}${s.loc ? ' · ' + esc(s.loc) : ''}${s.note ? ' · ' + esc(s.note) : ''}</span></li>`).join('')}</ul>
+      <li>Nơi tài liệu nền không đủ căn cứ, ứng dụng ghi: “${NO_BASIS}”</li></ol></div>
+      <div class="card"><div class="card-h"><h3>Nguồn tham khảo</h3></div><ul class="srcs">${Object.entries(C.sources).map(([k, s]) => `<li><b>${esc(s.short)}</b> <span class="small">[${esc(k)}]</span><br><span class="small">${esc(s.full)}${s.loc ? ' · ' + esc(s.loc) : ''}${s.note ? ' · ' + esc(s.note) : ''}</span></li>`).join('')}</ul>
       <p class="small">Trang “PDF tr.” là số trang của tệp PDF trong Project (không phải số trang in của sách).</p></div>
       <div class="card"><div class="card-h"><h3>Quyền riêng tư</h3></div><p class="small">Thông tin người được thăm chỉ lưu trên thiết bị của người dùng, không gửi lên máy chủ nào. Chỉ ghi những gì cần cho chăm sóc mục vụ, và chỉ khi có sự đồng ý. Khi chia sẻ giữa Ban Thăm Viếng, hãy dùng tệp sao lưu có mật khẩu.</p></div>
       <p class="small">Phiên bản nội dung ${esc(C.meta.contentVersion)} · ${esc(C.meta.generated)}</p>`;

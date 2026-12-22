@@ -1,5 +1,5 @@
 // Service worker: cache app shell + content for offline use.
-const CACHE = 'thamvieng-v1.4.0';
+const CACHE = 'thamvieng-v1.4.1';
 const ASSETS = [
   './', './index.html', './css/app.css', './js/i18n.js', './js/store.js', './js/app.js',
   './data/content.json', './data/content.en.json', './manifest.webmanifest',

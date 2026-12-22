@@ -25,7 +25,7 @@
     // Dashboard
     'Bình an!': 'Peace be with you!', 'Phục vụ người bệnh trong danh Chúa Giê-xu Christ': 'Serving the sick in the name of Jesus Christ',
     'Tìm hoàn cảnh': 'Find a situation', 'Ghi lần thăm': 'Log a visit', 'Lần thăm tháng này': 'Visits this month', 'Lịch hẹn 7 ngày tới': 'Appointments, next 7 days',
-    'Không có lịch quá hạn': 'Nothing overdue', 'Nội dung đã duyệt': 'Approved content', 'THĂM VIẾNG NGƯỜI BỆNH': 'VISIT THE SICK', 'Bắt đầu': 'Start',
+    'Không có lịch quá hạn': 'Nothing overdue', 'Nội dung đã duyệt': 'Approved content', 'Hướng dẫn thăm viếng': 'Visitation guides', 'hoàn cảnh': 'situations', 'THĂM VIẾNG NGƯỜI BỆNH': 'VISIT THE SICK', 'Bắt đầu': 'Start',
     'TÌM THEO HOÀN CẢNH': 'FIND BY SITUATION', 'KINH THÁNH AN ỦI': 'SCRIPTURES OF COMFORT', 'CẦU NGUYỆN CHO NGƯỜI BỆNH': 'PRAY FOR THE SICK',
     'THĂM VIẾNG CUỐI ĐỜI': 'END-OF-LIFE VISITS', 'GIA ĐÌNH VÀ NGƯỜI CHĂM SÓC': 'FAMILY & CAREGIVERS', 'LỊCH SỬ THĂM VIẾNG': 'VISIT HISTORY',
     'Hoạt động thăm viếng 6 tháng gần nhất': 'Visit activity, last 6 months', 'Xem lịch sử': 'View history',
@@ -150,7 +150,7 @@
     'Phân đoạn dùng trong hoàn cảnh này': 'Passages used in this situation', 'Thêm phân đoạn': 'Add passage', 'Sửa hoàn cảnh': 'Edit situation', 'Sửa phân đoạn': 'Edit passage',
     'Thêm hoàn cảnh ': 'Add situation', 'Mã:': 'ID:', 'Nhóm': 'Group', 'Đã cập nhật trạng thái.': 'Status updated.', 'Bỏ mọi chỉnh sửa?': 'Discard all edits?', 'Mục này sẽ trở về bản gốc.': 'This item will revert to the original.', 'Về bản gốc': 'Revert',
     'Lưu (trạng thái về “Chờ duyệt”)': 'Save (status returns to “Pending review”)',
-    'Nội dung tiếng Anh do AI dịch từ bản tiếng Việt, đang chờ Mục sư duyệt. Kinh Thánh: bản King James (KJV).': 'English content was translated by AI from the Vietnamese and is pending the pastor’s review. Scripture: King James Version (KJV).',
+    'Nội dung tiếng Anh được dịch từ bản tiếng Việt. Kinh Thánh: bản King James (KJV).': 'English content is translated from the Vietnamese. Scripture: King James Version (KJV).',
     'Phần quản trị chỉnh sửa bản tiếng Việt. Chuyển sang Tiếng Việt để sửa nội dung.': 'The admin area edits the Vietnamese version. Switch to Vietnamese to edit content.',
     // Toasts
     'Đã lưu.': 'Saved.', 'Đã lưu lần thăm.': 'Visit saved.', 'Đã xóa lần thăm.': 'Visit deleted.', 'Đã lưu vào Yêu thích.': 'Added to favorites.', 'Đã bỏ khỏi Yêu thích.': 'Removed from favorites.',
@@ -179,6 +179,7 @@
     [/^(\d+) chờ duyệt · (\d+) cần sửa$/, (m, a, b) => a + ' pending · ' + b + ' to revise'],
     [/^(\d+) hoàn cảnh$/, (m, n) => pl(n, 'situation')],
     [/^(\d+) phân đoạn$/, (m, n) => pl(n, 'passage')],
+    [/^(\d+) phân đoạn Kinh Thánh$/, (m, n) => pl(n, 'Bible passage')],
     [/^(\d+) lời cầu nguyện$/, (m, n) => pl(n, 'prayer')],
     [/^(\d+) lần thăm$/, (m, n) => pl(n, 'visit')],
     [/^(\d+) lần$/, (m, n) => pl(n, 'visit')],
