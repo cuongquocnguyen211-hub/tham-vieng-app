@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f3a4d">
+<meta name="theme-color" content="#0f2a44">
 <meta name="description" content="Hướng dẫn thăm viếng, an ủi và cầu nguyện cho người bệnh theo Kinh Thánh">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Thăm Viếng">
 <title>Thăm Viếng Người Bệnh</title>
@@ -15,20 +16,62 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="topbar" id="topbar">
-  <button class="iconbtn" id="backBtn" aria-label="Quay lại" hidden>&#8592;</button>
-  <h1 id="pageTitle">Thăm Viếng Người Bệnh</h1>
-  <button class="iconbtn" id="homeBtn" aria-label="Trang chủ">&#8962;</button>
-</header>
-<main id="view" tabindex="-1"></main>
+<a class="skip" href="#view">Bỏ qua điều hướng</a>
+<div class="shell" id="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <div class="brand-text"><b>Thăm Viếng</b><span>An ủi · Cầu nguyện</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <a class="profile" href="#/cai-dat" id="profile"></a>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="maincol">
+    <header class="topbar" id="topbar">
+      <button class="iconbtn" id="menuBtn" aria-label="Thu gọn hoặc mở thanh điều hướng" aria-controls="sidebar"></button>
+      <button class="iconbtn back" id="backBtn" aria-label="Quay lại" hidden></button>
+      <div class="titlebox">
+        <nav class="crumbs" id="crumbs" aria-label="Vị trí"></nav>
+        <h1 id="pageTitle">Tổng quan</h1>
+      </div>
+      <button class="searchbtn" id="searchBtn" aria-label="Tìm kiếm"><span class="ico-slot"></span><span class="lbl">Tìm hoàn cảnh, Kinh Thánh…</span><kbd>Ctrl K</kbd></button>
+      <div class="pop-wrap">
+        <button class="iconbtn" id="bellBtn" aria-label="Thông báo" aria-haspopup="true" aria-expanded="false"><span class="dot" id="bellDot" hidden></span></button>
+        <div class="popover" id="bellPop" hidden role="dialog" aria-label="Thông báo"></div>
+      </div>
+      <a class="avatar" id="avatar" href="#/cai-dat" aria-label="Tài khoản và cài đặt"></a>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+  <nav class="tabbar" id="tabbar" aria-label="Điều hướng nhanh"></nav>
+</div>
+
+<div class="palette" id="palette" hidden role="dialog" aria-modal="true" aria-label="Tìm kiếm">
+  <div class="palette-box">
+    <div class="palette-in"><span class="ico-slot" id="palIco"></span><input id="palQ" type="search" placeholder="Tìm hoàn cảnh, phân đoạn Kinh Thánh, người được thăm…" autocomplete="off" aria-label="Tìm kiếm"><button class="btn ghost sm" id="palClose">Đóng</button></div>
+    <ul class="palette-res" id="palRes" role="listbox"></ul>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <h2 id="modalTitle"></h2>
+    <p id="modalMsg"></p>
+    <input id="modalInput" type="password" hidden autocomplete="off">
+    <div class="modal-actions"><button class="btn" id="modalCancel">Hủy</button><button class="btn primary" id="modalOk">Đồng ý</button></div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="lock" hidden>
   <div class="lockbox">
+    <img src="icons/icon.svg" alt="" width="48" height="48">
     <h2>Ứng dụng đã khóa</h2>
     <p>Nhập mã PIN để mở.</p>
     <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" aria-label="Mã PIN">
-    <button class="btn primary" id="lockGo">Mở khóa</button>
-    <p class="small" id="lockMsg"></p>
+    <button class="btn primary block" id="lockGo">Mở khóa</button>
+    <p class="small err" id="lockMsg"></p>
   </div>
 </div>
 <script src="js/store.js"></script>
