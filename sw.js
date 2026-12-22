@@ -1,8 +1,8 @@
 // Service worker: cache app shell + content for offline use.
-const CACHE = 'thamvieng-v1.3.0';
+const CACHE = 'thamvieng-v1.4.0';
 const ASSETS = [
   './', './index.html', './css/app.css', './js/i18n.js', './js/store.js', './js/app.js',
-  './data/content.json', './manifest.webmanifest',
+  './data/content.json', './data/content.en.json', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'
 ];
 self.addEventListener('install', e => {
