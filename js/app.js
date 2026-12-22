@@ -60,7 +60,11 @@
     clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/>',
     file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    cross: '<path d="M12 2.5v19M6.5 8h11"/>',
+    bibleOpen: '<path d="M2.5 5.5C5 4.5 8.5 4.5 12 6.5c3.5-2 7-2 9.5-1v13c-2.5-1-6-1-9.5 1-3.5-2-7-2-9.5-1z"/><path d="M12 6.5v13"/><path d="M6.5 8.5v4M5 10h3"/>',
+    hands: '<path d="M11.4 3.5C9.9 5 9.3 7.2 9.3 9.6v4.2l-3 3.1V21h5.1z"/><path d="M12.6 3.5c1.5 1.5 2.1 3.7 2.1 6.1v4.2l3 3.1V21h-5.1z"/>',
+    church: '<path d="M12 2v5M10 4h4"/><path d="M6 21V11l6-4 6 4v10"/><path d="M3 21h18"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>'
   };
   const ic = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
   const initials = s => { const w = String(s || '').trim().split(/\s+/).filter(Boolean); if (!w.length) return '?'; return (w.length > 1 ? w[w.length - 2][0] + w[w.length - 1][0] : w[0].slice(0, 2)).toUpperCase(); };
@@ -183,7 +187,7 @@
   const isDesktop = () => window.matchMedia('(min-width:1024px)').matches;
   function openDrawer() { shell.classList.add('drawer'); $('#scrim').hidden = false; const a = $('#nav a.on') || $('#nav a'); if (a) a.focus(); }
   function closeDrawer() { shell.classList.remove('drawer'); $('#scrim').hidden = true; }
-  if (localStorage.getItem('tv1:ui-collapsed') === '1') shell.classList.add('collapsed');
+  if (localStorage.getItem('tv1:ui-collapsed') !== '0') shell.classList.add('collapsed');
   $('#menuBtn').onclick = () => { if (isDesktop()) { const c = shell.classList.toggle('collapsed'); localStorage.setItem('tv1:ui-collapsed', c ? '1' : '0'); } else openDrawer(); };
   $('#scrim').onclick = closeDrawer;
 
@@ -237,7 +241,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#palette').hidden ? openPalette() : closePalette(); }
     else if (e.key === 'Escape') { if (!$('#palette').hidden) closePalette(); closeBell(); closeDrawer(); }
   });
-  $('#menuBtn').innerHTML = ic('sidebar'); $('#backBtn').innerHTML = ic('back'); $('#bellBtn').insertAdjacentHTML('afterbegin', ic('bell'));
+  $('#menuBtn').innerHTML = ic('sidebar'); $('#backBtn').innerHTML = ic('back'); $('#bellBtn').insertAdjacentHTML('afterbegin', ic('bell')); $('#gearBtn').innerHTML = ic('settings');
   $('#modalInput').hidden = true;
 
   // ---------- Router ----------
@@ -299,49 +303,65 @@
     const thisMonth = visits.filter(v => (v.date || '').slice(0, 7) === t.slice(0, 7)).length;
     const due = dueItems(), late = due.filter(v => v.nextDate < t).length, week = due.filter(v => v.nextDate >= t && v.nextDate <= addDays(t, 7)).length;
     const cnt = st => C.situations.filter(x => (x.status || 'cho-duyet') === st).length;
-    const approved = cnt('da-duyet'), total = C.situations.length;
-    const hour = new Date().getHours();
-    const greet = hour < 11 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+    const approved = cnt('da-duyet'), total = C.situations.length, pct = Math.round(approved / total * 100);
     const dstr = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const upcoming = due.slice(0, 5);
+    const upcoming = due.slice(0, 4);
     const notes = [];
     if (!s.visitor) notes.push(['user', `Nhập tên người thăm viếng trong <a href="#/cai-dat">Cài đặt</a> để ghi nhận ai đã thăm khi Ban Thăm Viếng dùng chung dữ liệu.`]);
     if (ppl.length && (!s.lastBackup || s.lastBackup < addDays(t, -30))) notes.push(['download', `${s.lastBackup ? 'Lần sao lưu gần nhất: ' + fmtDate(s.lastBackup) + '.' : 'Chưa sao lưu dữ liệu.'} Nên <a href="#/cai-dat">tạo tệp sao lưu có mật khẩu</a>.`]);
     if (approved < total) notes.push(['shield', `${total - approved} hoàn cảnh chưa được Mục sư phê duyệt. <a href="#/quan-tri?f=cho-duyet">Xem danh sách</a>.`]);
+    // Ban Thăm Viếng: người thăm viếng ghi trong các lần thăm (dữ liệu thật)
+    const team = {}; visits.forEach(v => { const n = (v.by || '').trim(); if (n) team[n] = (team[n] || 0) + 1; });
+    if (s.visitor && !team[s.visitor]) team[s.visitor] = 0;
+    const teamArr = Object.entries(team).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const tones = ['#14243a', '#7b2d35', '#a8782a', '#2f5d46', '#2b4c7e', '#5a4632'];
     const tiles = [
-      ['main', '#/tim', 'compass', 'THĂM VIẾNG NGƯỜI BỆNH', 'Chọn hoàn cảnh để mở hướng dẫn'],
-      ['', '#/tim?focus=1', 'search', 'TÌM THEO HOÀN CẢNH', total + ' hoàn cảnh, tìm bằng từ khóa'],
-      ['', '#/kinh-thanh', 'book', 'KINH THÁNH AN ỦI', Object.keys(C.passages).length + ' phân đoạn có giải nghĩa'],
-      ['', '#/cau-nguyen', 'pray', 'CẦU NGUYỆN CHO NGƯỜI BỆNH', 'Lời cầu nguyện cho từng hoàn cảnh'],
-      ['', '#/tim?g=C', 'sunset', 'THĂM VIẾNG CUỐI ĐỜI', 'Bệnh nặng, Hospice, ngày cuối'],
-      ['', '#/tim?g=D', 'family', 'GIA ĐÌNH VÀ NGƯỜI CHĂM SÓC', 'Đồng hành cùng người nhà'],
-      ['', '#/lich-su', 'history', 'LỊCH SỬ THĂM VIẾNG', visits.length + ' lần thăm đã ghi']];
+      ['main', '#/tim', 'compass', 'THĂM VIẾNG NGƯỜI BỆNH', 'Bắt đầu'],
+      ['', '#/tim?focus=1', 'search', 'TÌM THEO HOÀN CẢNH', total + ' hoàn cảnh'],
+      ['', '#/kinh-thanh', 'bibleOpen', 'KINH THÁNH AN ỦI', Object.keys(C.passages).length + ' phân đoạn'],
+      ['', '#/cau-nguyen', 'hands', 'CẦU NGUYỆN CHO NGƯỜI BỆNH', total + ' lời cầu nguyện'],
+      ['', '#/tim?g=C', 'sunset', 'THĂM VIẾNG CUỐI ĐỜI', C.situations.filter(x => x.group === 'C').length + ' hoàn cảnh'],
+      ['', '#/tim?g=D', 'family', 'GIA ĐÌNH VÀ NGƯỜI CHĂM SÓC', C.situations.filter(x => x.group === 'D').length + ' hoàn cảnh'],
+      ['', '#/lich-su', 'history', 'LỊCH SỬ THĂM VIẾNG', visits.length + ' lần thăm']];
+    const favN = Store.all('favorites').length;
     view.innerHTML = `
-      <div class="hello">
-        <div><h2>${greet}${s.visitor ? ', ' + esc(s.visitor) : ''}</h2><p>${dstr.charAt(0).toUpperCase() + dstr.slice(1)}</p></div>
+      <div class="hero">
+        <div><h2>Bình an${s.visitor ? ', ' + esc(s.visitor) : ''}!</h2><p>${dstr.charAt(0).toUpperCase() + dstr.slice(1)} · Phục vụ người bệnh trong danh Chúa Giê-xu Christ</p></div>
         <div class="row"><a class="btn" href="#/tim?focus=1">${ic('search')}Tìm hoàn cảnh</a><a class="btn ok" href="#/tham/moi">${ic('plus')}Ghi lần thăm</a></div>
       </div>
-      <div class="kpis">
-        <a class="kpi" href="#/nguoi"><div class="k-h">Người được thăm<span class="ki">${ic('users')}</span></div><div class="k-v">${ppl.length}</div><div class="k-s">${ppl.filter(p => p.consent).length} người đã đồng ý ghi nhận</div></a>
-        <a class="kpi" href="#/lich-su"><div class="k-h">Lần thăm tháng này<span class="ki">${ic('history')}</span></div><div class="k-v">${thisMonth}</div><div class="k-s">Tổng cộng ${visits.length} lần đã ghi</div></a>
-        <a class="kpi" href="#/nhac-lich"><div class="k-h">Lịch hẹn 7 ngày tới<span class="ki">${ic('calendar')}</span></div><div class="k-v">${week}</div><div class="k-s">${late ? `<span class="late">${late} lịch quá hạn</span>` : 'Không có lịch quá hạn'}</div></a>
-        <a class="kpi" href="#/quan-tri"><div class="k-h">Nội dung đã duyệt<span class="ki">${ic('shield')}</span></div><div class="k-v">${approved}<small> / ${total}</small></div><div class="meter" role="img" aria-label="${approved} trên ${total} hoàn cảnh đã duyệt"><span style="width:${Math.round(approved / total * 100)}%"></span></div><div class="k-s">${cnt('cho-duyet')} chờ duyệt · ${cnt('can-sua')} cần sửa</div></a>
-      </div>
-      <div class="dash">
-        <div class="dash-col">
-          <div class="card"><div class="card-h"><h3>Bắt đầu thăm viếng</h3></div>
-            <div class="actions">${tiles.map(([c, href, icon, b, sp]) => `<a class="tile ${c}" href="${href}"><span class="ti">${ic(icon)}</span><span class="tt"><b>${b}</b><span>${sp}</span></span></a>`).join('')}</div></div>
-          <div class="card"><div class="card-h"><h3>Hoạt động thăm viếng 6 tháng gần nhất</h3><a href="#/lich-su">Xem lịch sử</a></div>
+      <div class="dash2">
+        <div class="dcol">
+          <div class="stat2">
+            <a class="half" href="#/nguoi"><div class="lbl">Người được thăm</div><div class="big">${ppl.length}</div><div class="sub">${ppl.filter(p => p.consent).length} người đã đồng ý ghi nhận</div><span class="illus">${ic('users')}</span></a>
+            <a class="half" href="#/lich-su"><div class="lbl">Lần thăm tháng này</div><div class="big">${thisMonth}</div><div class="sub">Tổng cộng ${visits.length} lần đã ghi</div><span class="illus">${ic('hands')}</span></a>
+          </div>
+          <div class="stat2">
+            <a class="half" href="#/nhac-lich"><div class="lbl">Lịch hẹn 7 ngày tới</div><div class="big">${week}</div><div class="sub">${late ? `<span class="late">${late} lịch quá hạn</span>` : 'Không có lịch quá hạn'}</div><span class="illus">${ic('calendar')}</span></a>
+            <a class="half" href="#/quan-tri"><div class="lbl">Nội dung đã duyệt</div><div class="big">${approved}<small> / ${total}</small></div><div class="slider" role="img" aria-label="${pct}% hoàn cảnh đã duyệt"><span style="left:${Math.max(2, pct)}%"></span></div><div class="sub">${cnt('cho-duyet')} chờ duyệt · ${cnt('can-sua')} cần sửa</div><span class="illus">${ic('shield')}</span></a>
+          </div>
+          <div class="qtiles">${tiles.map(([c, href, icon, b, pill]) => `<a class="qtile ${c}" href="${href}"><span class="qi">${ic(icon)}</span><b>${b}</b><span class="pill">${pill}</span></a>`).join('')}</div>
+          <div class="dcard"><h3>Hoạt động thăm viếng 6 tháng gần nhất <a href="#/lich-su">Xem lịch sử</a></h3>
             ${visits.length ? visitChart(visits) : emptyState('history', 'Chưa có lần thăm nào được ghi', 'Sau mỗi lần thăm, bấm “Đánh dấu đã thăm” để theo dõi việc chăm sóc.', `<a class="btn" href="#/tham/moi">${ic('plus')}Ghi lần thăm đầu tiên</a>`)}</div>
         </div>
-        <div class="dash-col">
-          <div class="card"><div class="card-h"><h3>Lịch thăm sắp tới</h3><a href="#/nhac-lich">Tất cả</a></div>
+        <div class="dpanel">
+          <div class="verse"><div class="vi">${ic('bibleOpen')}</div><q>Hãy mang lấy gánh nặng cho nhau, như vậy anh em sẽ làm trọn luật pháp của Đấng Cơ-đốc.</q><cite>Ga-la-ti 6:2</cite></div>
+          <div class="dcard"><h3>Ban Thăm Viếng <a href="#/lich-su">Lịch sử</a></h3>
+            ${teamArr.length ? `<div class="members">${teamArr.map(([n, k], i) => `<div class="member" title="${esc(n)}: ${k} lần thăm"><span class="mav" style="background:${tones[i % tones.length]}">${esc(initials(n))}</span><b>${esc(n)}</b><span>${k} lần</span></div>`).join('')}</div>`
+              : `<p class="mini-empty">Tên người thăm viếng sẽ hiện ở đây sau khi ghi lần thăm. <a href="#/cai-dat">Nhập tên của anh/chị</a>.</p>`}</div>
+          <div class="dcard"><h3>Lối tắt</h3>
+            <div class="shortcuts">
+              <a class="sc g" href="#/tham/moi">${ic('plus')}<b>Ghi lần thăm</b></a>
+              <a class="sc" href="#/nhac-lich"><span class="cnt">${due.length}</span>${ic('calendar')}<b>Nhắc lịch</b></a>
+              <a class="sc w" href="#/nguoi"><span class="cnt">${ppl.length}</span>${ic('users')}<b>Người được thăm</b></a>
+              <a class="sc b" href="#/yeu-thich"><span class="cnt">${favN}</span>${ic('star')}<b>Yêu thích</b></a>
+            </div></div>
+          <div class="dcard"><h3>Lịch thăm sắp tới <a href="#/nhac-lich">Tất cả</a></h3>
             ${upcoming.length ? `<ul class="mini-list">${upcoming.map(v => { const per = Store.get('people', v.personId); const isLate = v.nextDate < t; return `<li><a class="item" href="#/tham/${v.id}">${dateChip(v.nextDate, isLate)}<span class="body"><b>${esc(per ? per.name : '(không tên)')}</b><span>${isLate ? 'Quá hạn · ' : v.nextDate === t ? 'Hôm nay · ' : ''}${esc(v.followUp || 'Hẹn thăm tiếp theo')}</span></span></a></li>`; }).join('')}</ul>`
               : `<p class="mini-empty">Chưa có lịch hẹn. Khi ghi lần thăm, chọn ngày hẹn tiếp theo để được nhắc.</p>`}</div>
-          <div class="card"><div class="card-h"><h3>Thăm viếng gần đây</h3><a href="#/lich-su">Tất cả</a></div>
-            ${visits.length ? `<ul class="mini-list">${visits.slice(0, 5).map(v => { const per = Store.get('people', v.personId); const st = (v.situationIds || []).map(id => sit(id) && sit(id).title).filter(Boolean)[0]; return `<li><a class="item" href="#/tham/${v.id}"><span class="num round ok">${esc(initials(per ? per.name : '?'))}</span><span class="body"><b>${esc(per ? per.name : '(không tên)')}</b><span>${fmtDate(v.date)}${st ? ' · ' + esc(st) : ''}</span></span></a></li>`; }).join('')}</ul>`
+          <div class="dcard"><h3>Thăm viếng gần đây <a href="#/lich-su">Tất cả</a></h3>
+            ${visits.length ? `<ul class="mini-list">${visits.slice(0, 4).map(v => { const per = Store.get('people', v.personId); const st = (v.situationIds || []).map(id => sit(id) && sit(id).title).filter(Boolean)[0]; return `<li><a class="item" href="#/tham/${v.id}"><span class="num round">${esc(initials(per ? per.name : '?'))}</span><span class="body"><b>${esc(per ? per.name : '(không tên)')}</b><span>${fmtDate(v.date)}${st ? ' · ' + esc(st) : ''}</span></span></a></li>`; }).join('')}</ul>`
               : `<p class="mini-empty">Chưa có dữ liệu. <a href="#/nguoi/moi">Thêm người được thăm</a>.</p>`}</div>
-          ${notes.length ? `<div class="card"><div class="card-h"><h3>Cần lưu ý</h3></div>${notes.map(([i, h]) => `<div class="notice" style="margin:8px 0">${ic(i)}<span>${h}</span></div>`).join('')}</div>` : ''}
+          ${notes.length ? `<div class="dcard"><h3>Cần lưu ý</h3>${notes.map(([i, h]) => `<div class="notice" style="margin:8px 0">${ic(i)}<span>${h}</span></div>`).join('')}</div>` : ''}
         </div>
       </div>
       <p class="small" style="margin-top:24px">${esc(C.meta.reviewNote)}</p>`;

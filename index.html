@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f2a44">
+<meta name="theme-color" content="#14243a">
 <meta name="description" content="Hướng dẫn thăm viếng, an ủi và cầu nguyện cho người bệnh theo Kinh Thánh">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
 <div class="shell" id="shell">
   <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
     <div class="brand">
-      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M6 9h12"/></svg></span>
       <div class="brand-text"><b>Thăm Viếng</b><span>An ủi · Cầu nguyện</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
@@ -40,6 +40,7 @@
         <button class="iconbtn" id="bellBtn" aria-label="Thông báo" aria-haspopup="true" aria-expanded="false"><span class="dot" id="bellDot" hidden></span></button>
         <div class="popover" id="bellPop" hidden role="dialog" aria-label="Thông báo"></div>
       </div>
+      <a class="iconbtn" id="gearBtn" href="#/cai-dat" aria-label="Cài đặt"></a>
       <a class="avatar" id="avatar" href="#/cai-dat" aria-label="Tài khoản và cài đặt"></a>
     </header>
     <main id="view" tabindex="-1"></main>
