@@ -589,3 +589,7 @@ a{color:var(--blue-700)}
 .member{width:78px}.member b{max-width:78px}
 @media (max-width:767px){ .stat2 .illus{display:none} .stat2 .lbl{font-size:.8rem} }
 @media (min-width:1024px){ .toolbar{background:var(--panel)} }
+.langsw{display:inline-flex;padding:3px;border-radius:999px;background:#fff;border:1px solid var(--border);flex:0 0 auto}
+.langsw button{border:0;background:transparent;font-size:.74rem;font-weight:700;letter-spacing:.04em;color:var(--text-3);padding:0 10px;height:28px;border-radius:999px;cursor:pointer}
+.langsw button.on{background:var(--navy);color:#fff}
+.langsw button:not(.on):hover{color:var(--text)}

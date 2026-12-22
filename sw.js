@@ -1,7 +1,7 @@
 // Service worker: cache app shell + content for offline use.
-const CACHE = 'thamvieng-v1.2.0';
+const CACHE = 'thamvieng-v1.3.0';
 const ASSETS = [
-  './', './index.html', './css/app.css', './js/store.js', './js/app.js',
+  './', './index.html', './css/app.css', './js/i18n.js', './js/store.js', './js/app.js',
   './data/content.json', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'
 ];
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // Content: network first (to pick up approved updates), fall back to cache.
-  if (req.url.includes('/data/content.json')) {
+  if (req.url.includes('/data/content')) {
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return r; }).catch(() => caches.match(req)));
     return;
   }

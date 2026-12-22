@@ -36,6 +36,7 @@
         <h1 id="pageTitle">Tổng quan</h1>
       </div>
       <button class="searchbtn" id="searchBtn" aria-label="Tìm kiếm"><span class="ico-slot"></span><span class="lbl">Tìm hoàn cảnh, Kinh Thánh…</span><kbd>Ctrl K</kbd></button>
+      <div class="langsw" id="langSw" role="group" aria-label="Ngôn ngữ"><button type="button" data-l="vi" lang="vi" title="Tiếng Việt">VI</button><button type="button" data-l="en" lang="en" title="English">EN</button></div>
       <div class="pop-wrap">
         <button class="iconbtn" id="bellBtn" aria-label="Thông báo" aria-haspopup="true" aria-expanded="false"><span class="dot" id="bellDot" hidden></span></button>
         <div class="popover" id="bellPop" hidden role="dialog" aria-label="Thông báo"></div>
@@ -75,6 +76,7 @@
     <p class="small err" id="lockMsg"></p>
   </div>
 </div>
+<script src="js/i18n.js"></script>
 <script src="js/store.js"></script>
 <script src="js/app.js"></script>
 </body>

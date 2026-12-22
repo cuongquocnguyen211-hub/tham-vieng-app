@@ -99,7 +99,7 @@
   // ---------- Content merge (base + admin overrides + reviews) ----------
   function buildContent() {
     const c = JSON.parse(JSON.stringify(BASE));
-    const ov = Store.all('overrides');
+    const ov = I18N.lang === 'en' ? [] : Store.all('overrides');
     ov.forEach(o => {
       if (o.type === 'sit') {
         const i = c.situations.findIndex(s => s.id === o.target);
@@ -243,6 +243,8 @@
   });
   $('#menuBtn').innerHTML = ic('sidebar'); $('#backBtn').innerHTML = ic('back'); $('#bellBtn').insertAdjacentHTML('afterbegin', ic('bell')); $('#gearBtn').innerHTML = ic('settings');
   $('#modalInput').hidden = true;
+  function switchLang(l) { if (l === I18N.lang) return; I18N.set(l); location.reload(); }
+  $$('#langSw button').forEach(b => { b.classList.toggle('on', b.dataset.l === I18N.lang); b.setAttribute('aria-pressed', b.dataset.l === I18N.lang); b.onclick = () => switchLang(b.dataset.l); });
 
   // ---------- Router ----------
   const routes = [];
@@ -304,7 +306,7 @@
     const due = dueItems(), late = due.filter(v => v.nextDate < t).length, week = due.filter(v => v.nextDate >= t && v.nextDate <= addDays(t, 7)).length;
     const cnt = st => C.situations.filter(x => (x.status || 'cho-duyet') === st).length;
     const approved = cnt('da-duyet'), total = C.situations.length, pct = Math.round(approved / total * 100);
-    const dstr = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const dstr = new Date().toLocaleDateString(I18N.lang === 'en' ? 'en-US' : 'vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const upcoming = due.slice(0, 4);
     const notes = [];
     if (!s.visitor) notes.push(['user', `Nhập tên người thăm viếng trong <a href="#/cai-dat">Cài đặt</a> để ghi nhận ai đã thăm khi Ban Thăm Viếng dùng chung dữ liệu.`]);
@@ -326,7 +328,7 @@
     const favN = Store.all('favorites').length;
     view.innerHTML = `
       <div class="hero">
-        <div><h2>Bình an${s.visitor ? ', ' + esc(s.visitor) : ''}!</h2><p>${dstr.charAt(0).toUpperCase() + dstr.slice(1)} · Phục vụ người bệnh trong danh Chúa Giê-xu Christ</p></div>
+        <div><h2>Bình an${s.visitor ? ', ' + esc(s.visitor) : ''}!</h2><p><span>${dstr.charAt(0).toUpperCase() + dstr.slice(1)}</span> · <span>Phục vụ người bệnh trong danh Chúa Giê-xu Christ</span></p></div>
         <div class="row"><a class="btn" href="#/tim?focus=1">${ic('search')}Tìm hoàn cảnh</a><a class="btn ok" href="#/tham/moi">${ic('plus')}Ghi lần thăm</a></div>
       </div>
       <div class="dash2">
@@ -432,7 +434,7 @@
       <p class="small"><b>Nguồn:</b> ${(p.sources || []).map(s => esc((C.sources[s.src] || {}).short || s.src) + (s.loc ? ' (' + esc(s.loc) + ')' : '')).join('; ')}</p>
       </div></details>`;
   }
-  const fill = t => personName ? String(t).replace(/\[tên\]/g, personName) : String(t);
+  const fill = t => personName ? String(t).replace(/\[(tên|name)\]/g, personName) : String(t);
 
   route(/^\/hc\/([\w-]+)$/, (m, q) => {
     const s = sit(m[1]); if (!s) return go('/tim');
@@ -440,6 +442,7 @@
     const fav = Store.isFav('s:' + s.id);
     const secs = [['hc', 'Hoàn cảnh'], ['kt', 'Kinh Thánh'], ['yn', 'Ý nghĩa bản văn'], ['kl', 'Lời khích lệ'], ['hd', 'Hướng dẫn cầu nguyện'], ['cn', 'Mẫu cầu nguyện'], ['kt2', 'Kết thúc thăm viếng']];
     view.innerHTML = `
+      ${I18N.lang === 'en' ? `<div class="notice">${ic('info')}<span>Nội dung tiếng Anh do AI dịch từ bản tiếng Việt, đang chờ Mục sư duyệt. Kinh Thánh: bản King James (KJV).</span></div>` : ''}
       <div class="guide-head">
         <div class="meta"><span class="grp">${s.group}. ${esc(groupName(s.group))} · Hoàn cảnh ${esc(s.id)}</span>${badge(s.status)}</div>
         <div class="gh-row"><div><h2>${esc(s.title)}</h2>
@@ -547,13 +550,14 @@
     if (!('speechSynthesis' in window)) return toast('Thiết bị không hỗ trợ đọc nội dung.');
     if (speaking) return stopSpeak();
     const voices = speechSynthesis.getVoices();
-    const vi = voices.find(v => /^vi/i.test(v.lang));
-    if (!vi && voices.length) toast('Thiết bị chưa cài giọng đọc tiếng Việt; có thể vào Cài đặt hệ thống để thêm.');
+    const EN = I18N.lang === 'en';
+    const vi = voices.find(v => EN ? /^en/i.test(v.lang) : /^vi/i.test(v.lang));
+    if (!vi && voices.length) toast(EN ? 'Thiết bị chưa cài giọng đọc tiếng Anh; có thể vào Cài đặt hệ thống để thêm.' : 'Thiết bị chưa cài giọng đọc tiếng Việt; có thể vào Cài đặt hệ thống để thêm.');
     // Split long text into chunks: some engines stop after ~200 chars.
     const parts = text.replace(/\s+/g, ' ').match(/[^.!?;:]+[.!?;:]*/g) || [text];
     speaking = btn; btn.innerHTML = ic('stop') + '<span>Dừng đọc</span>'; btn.classList.add('on');
     parts.forEach((p, i) => {
-      const u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'vi-VN'; if (vi) u.voice = vi; u.rate = 0.92;
+      const u = new SpeechSynthesisUtterance(p.trim()); u.lang = EN ? 'en-US' : 'vi-VN'; if (vi) u.voice = vi; u.rate = 0.92;
       if (i === parts.length - 1) u.onend = () => stopSpeak();
       speechSynthesis.speak(u);
     });
@@ -863,6 +867,7 @@
   });
   route(/^\/quan-tri\/sua\/(sit|pas)\/([\w-]+)$/, async (m) => {
     if (!(await requireAdmin())) return;
+    if (I18N.lang === 'en') { setTitle(m[1] === 'sit' ? 'Sửa hoàn cảnh' : 'Sửa phân đoạn'); view.innerHTML = `<div class="notice">${ic('info')}<span>Phần quản trị chỉnh sửa bản tiếng Việt. Chuyển sang Tiếng Việt để sửa nội dung.</span></div><button class="btn primary" id="toVi">Tiếng Việt</button>`; $('#toVi').onclick = () => switchLang('vi'); return; }
     const type = m[1], isNew = m[2] === 'moi';
     const id = isNew ? (type === 'sit' ? 'm' + Date.now().toString(36) : 'p' + Date.now().toString(36)) : m[2];
     const cur = type === 'sit' ? (isNew ? { id, group: 'A', title: '', keywords: '', desc: '', need: '', goal: '', passages: [], encouragement: '', prayerTopics: [], prayer: '', memoryVerse: { ref: '', text: '' }, blessing: '', homePrayer: '', followUp: '', caution: '' } : sit(id)) : (isNew ? { id, ref: '', genre: '', context: '', audience: '', meaning: '', purpose: '', truth: '', apply: '', limits: '', basis: '', text: '', sources: [] } : C.passages[id]);
@@ -936,7 +941,9 @@
   async function boot() {
     applyFont();
     await lockIfNeeded();
-    try { BASE = await (await fetch('data/content.json', { cache: 'no-cache' })).json(); }
+    I18N.observe(); I18N.apply(document.body);
+    const load = async f => (await fetch(f, { cache: 'no-cache' })).json();
+    try { BASE = I18N.lang === 'en' ? await load('data/content.en.json').catch(() => load('data/content.json')) : await load('data/content.json'); }
     catch (e) { view.innerHTML = '<p class="empty">Không tải được nội dung. Hãy mở ứng dụng khi có Internet một lần để tải về dùng offline.</p>'; return; }
     buildContent();
     window.addEventListener('hashchange', render);
